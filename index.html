@@ -394,7 +394,6 @@
 <div class="tabs">
   <button class="tab-btn active" onclick="switchTab('giris')">⚙️ Giriş</button>
   <button class="tab-btn" onclick="switchTab('sonuc')">📊 Sonuç</button>
-  <button class="tab-btn" onclick="switchTab('yapay')">🤖 AI Yardım</button>
   <button class="tab-btn" onclick="switchTab('bilgi')">📖 Bilgi</button>
 </div>
 
@@ -603,42 +602,6 @@
 
   <div id="sonucYok" class="status-bar info">
     ℹ️ Henüz hesaplama yapılmadı. Giriş sekmesinden verileri doldurun ve "Hesapla" butonuna basın.
-  </div>
-</div>
-
-<!-- AI YARDIM SAYFASI -->
-<div id="tab-yapay" class="page">
-  <div class="card">
-    <div class="card-title"><span class="icon">🤖</span> Yapay Zeka Yorumu</div>
-    <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
-      Hesaplama sonuçlarınızı AI ile analiz edin veya havalandırma konusunda sorular sorun.
-    </p>
-    <textarea id="aiSoru" placeholder="Örnek: Hesaplama sonuçlarımı yorumlar mısın? veya Kış mevsimi için ek ısıtma gerekli mi?"></textarea>
-    <button class="btn-calc" onclick="aiSor()" style="margin-top:8px;">🤖 AI'ya Sor</button>
-    <div class="divider"></div>
-    <div id="aiCevap" class="ai-chat-box" style="display:none;"></div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">💡 Hazır Sorular</div>
-    <div style="display:flex; flex-direction:column; gap:8px;">
-      <button onclick="hazirSor('Hesaplama sonuçlarımı analiz et ve genel değerlendirme yap')" 
-        style="padding:9px; background:var(--green-pale); border:1.5px solid var(--green-mid); border-radius:8px; font-size:0.78rem; text-align:left; cursor:pointer; color:var(--green);">
-        📊 Sonuçları Analiz Et
-      </button>
-      <button onclick="hazirSor('Enerji verimliliği için öneriler ver')"
-        style="padding:9px; background:var(--green-pale); border:1.5px solid var(--green-mid); border-radius:8px; font-size:0.78rem; text-align:left; cursor:pointer; color:var(--green);">
-        ⚡ Enerji Verimliliği Önerileri
-      </button>
-      <button onclick="hazirSor('AB standartlarına göre havalandırma gereksinimlerini açıkla')"
-        style="padding:9px; background:var(--green-pale); border:1.5px solid var(--green-mid); border-radius:8px; font-size:0.78rem; text-align:left; cursor:pointer; color:var(--green);">
-        🇪🇺 AB Standartları Hakkında Bilgi
-      </button>
-      <button onclick="hazirSor('Mekanik ve doğal havalandırma sistemlerini karşılaştır')"
-        style="padding:9px; background:var(--green-pale); border:1.5px solid var(--green-mid); border-radius:8px; font-size:0.78rem; text-align:left; cursor:pointer; color:var(--green);">
-        🔄 Mekanik vs Doğal Havalandırma
-      </button>
-    </div>
   </div>
 </div>
 
@@ -909,64 +872,10 @@ function hesapla() {
   switchTab('sonuc');
 }
 
-// ---- AI ----
-async function aiSor() {
-  const soru = document.getElementById('aiSoru').value.trim();
-  if (!soru) return;
-  _callAI(soru);
-}
-
-async function hazirSor(soru) {
-  document.getElementById('aiSoru').value = soru;
-  _callAI(soru);
-  switchTab('yapay');
-}
-
-async function _callAI(soru) {
-  const box = document.getElementById('aiCevap');
-  box.style.display = 'block';
-  box.innerHTML = `<div class="ai-loading"><span></span><span></span><span></span></div> AI yanıt üretiyor...`;
-
-  let context = '';
-  if (lastResults) {
-    context = `Mevcut hesaplama sonuçları:\n` +
-      `- Hayvan: ${lastResults.hayvanTuru}, Sayı: ${lastResults.N}\n` +
-      `- Yapıdan ısı kaybı (qy): ${lastResults.qyToplam.toFixed(0)} W\n` +
-      `- Kış havalandırma kapasitesi: ${lastResults.QminKis.toFixed(0)} m³/h\n` +
-      `- Geçiş mevsimi kapasitesi: ${lastResults.QGecis.toFixed(0)} m³/h\n` +
-      `- Yaz mevsimi kapasitesi: ${lastResults.QYaz.toFixed(0)} m³/h\n` +
-      `- Hayvan toplam ısısı: ${lastResults.qhHayvan.toFixed(0)} W\n` +
-      `- Isı farkı: ${lastResults.fark.toFixed(0)} W\n\n`;
-  }
-
-  const prompt = `Sen bir hayvan barınağı havalandırma ve ısı dengesi uzmanısın. Türkçe yanıt ver.
-
-${context}Kullanıcı sorusu: ${soru}
-
-Kısa ve pratik bir yanıt ver (max 200 kelime).`;
-
-  try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 1000,
-        messages: [{ role: "user", content: prompt }]
-      })
-    });
-    const data = await response.json();
-    const text = data.content?.map(i => i.text || '').join('') || 'Yanıt alınamadı.';
-    box.innerHTML = text;
-  } catch (err) {
-    box.innerHTML = '❌ AI bağlantısı kurulamadı. Lütfen tekrar deneyin.';
-  }
-}
-
 // ---- Tab ----
 function switchTab(name) {
+  const tabs = ['giris','sonuc','bilgi'];
   document.querySelectorAll('.tab-btn').forEach((b, i) => {
-    const tabs = ['giris','sonuc','yapay','bilgi'];
     b.classList.toggle('active', tabs[i] === name);
   });
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
