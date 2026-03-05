@@ -1,7 +1,8 @@
 const CACHE_NAME = 'barinak-hav-v1';
 const FILES = [
-  '/index.html',
-  '/manifest.json'
+  '/barinak-havalandirma/',
+  '/barinak-havalandirma/index.html',
+  '/barinak-havalandirma/manifest.json'
 ];
 
 self.addEventListener('install', e => {
